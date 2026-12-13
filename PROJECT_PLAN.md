@@ -1,49 +1,52 @@
 # PROJECT PLAN — HIL Adaptive Split-Flap Active Aero Rear Wing
 
 > **Master Baseline Document** | Single Source of Truth for Command Center & Build Chats  
-> **Project Lead:** Aadit  
+> **Project Lead:** Aadit (`mavu-aero/Active-Wing`)  
 > **Target Portfolio:** Motorsport (Primary) | Aviation & Space (Backup)  
-> **Timeline:** Phase 1 (V1): Dec 8 – Feb 9 (9 weeks, incl. 1 week off in Switzerland) | Phase 2 (V2): UNSW Term 1  
+> **Timeline:** Phase 1 (V1): Dec 13 – Feb 12 (Flight to Sydney: Feb 13 | Ski Week Off: Jan 12–18) | Phase 2 (V2): UNSW Term 1  
+> *Note: All baselines below are controlled living decisions—any pivot driven by CFD, FEA, or rapid hardware testing is logged in `01_docs/DECISION_LOG.md`.*
 
 ---
 
 ## 1. Project Overview & Goals
 
-Build a **scale, modular Hardware-in-the-Loop (HIL) active-aero rear wing test rig** driven in real time by actual circuit telemetry from the **FastF1 Python API**.
+Build a **scale (`1:2.5`, `400 mm` span), modular Hardware-in-the-Loop (HIL) active-aero rear wing showpiece & test rig** inspired by modern F1 rear wings and driven in real time by actual circuit telemetry from the **FastF1 Python API**.
 
 - **Operating Modes:** DRS (low drag), High-Speed Downforce, Asymmetric Cornering (independent left/right split-flap actuation), and Airbrake.
-- **Closed-Loop HIL Pipeline:** Python (`FastF1` telemetry + mode controller) → ESP32 Microcontroller → Metal-gear digital servos → Coaxial rotary encoder feedback logging **Commanded vs. Actual** flap angles.
+- **Closed-Loop HIL Pipeline:** Python (`FastF1` telemetry + mode controller) → ESP32 Microcontroller → Metal-gear digital servos (in central F1 DRS pod) → Rotary encoder feedback logging **Commanded vs. Actual** flap angles.
 - **Engineering Analysis:**
-  - **CAD:** SOLIDWORKS (primary) + 1–2 structural parts optimized via **Topology Optimization (Ansys Mechanical)** or **Generative Design (Fusion Education)** with 2.5/3-axis CNC manufacturing constraints.
-  - **CFD & FEA:** Ansys Fluent (4-mode aero map + pressure loads) & Ansys Mechanical (structural load cases).
-  - **Controls (Stretch):** MATLAB/Simulink plant & actuator dynamics model.
-- **Core Design Priorities:** Minimize weight and aerodynamic drag from Day 1; modular V1 (FDM) → V2 (CNC 6061-T6 aluminium) upgradeability without redesigning the wing; recruiter-ready documentation and visual Engineering Design Booklet.
+  - **CAD:** SOLIDWORKS (primary) + 1–2 structural parts optimized via **Topology Optimization (Ansys Mechanical)** or **Generative Design (Fusion Education)** with 2.5/3-axis CNC constraints.
+  - **CFD & FEA:** Ansys Fluent (4-mode aero map + Reynolds-independence check) & Ansys Mechanical (peak structural load cases).
+  - **Controls (Stretch):** MATLAB/Simulink actuator & control-loop model validated against physical step-response logs.
+- **Core Design Priorities:** Minimize weight & drag from Day 1; clean showpiece packaging (zero exposed wire mess); rapid "fail as you fly" hardware iteration; modular V1 (FDM) → V2 (UNSW CNC 6061-T6 aluminium) upgradeability.
 
 ---
 
-## 2. Open Configuration Items (`[TBD]` — Confirm in Command Center)
+## 2. Locked Project Baselines (All 15 Decisions Finalized)
 
-- [ ] **3D Printer Model & Build Volume:** `[TBD — Baseline designed conservatively for ≤ 170×170×170 mm (Bambu A1 Mini safe); can reduce wing joints if A1/P1S (256 mm) is chosen]`
-- [ ] **Switzerland Week-Off Dates & Flight Dates:** `[TBD — Currently slotted as Week 5 placeholder]`
-- [ ] **Parallel Certifications / Commitments:** `[TBD — e.g., CSWA/CSWP, Ansys Innovation Courses]`
-- [ ] **Feedback Sensor Hardware (Pending SG Stock):** `[TBD — Primary: AS5600 12-bit magnetic encoders | Fallback: 10 kΩ linear potentiometers]`
-- [ ] **Workspace Move Before `git init`:** `[ ] Move project folder out of OneDrive to C:\Projects\active-rear-wing before initializing Git + GitHub`
+| # | Area | Locked Baseline |
+| :---: | :--- | :--- |
+| 1 | **3D Printer** | **Bambu Lab P2S** (enclosed, `256 × 256 × 256 mm`, arriving ~Dec 18; max part ≤ `240 mm`; PETG / PETG-CF / ASA ready) |
+| 2 | **Schedule & Travel** | **Switzerland Ski Week Off:** Jan 12–18 \| **V1 Hardware Freeze:** Feb 12 \| **Flight to Sydney:** Feb 13 |
+| 3 | **Parallel Certs** | **CSWA + Ansys CFD** (early V1) → **MATLAB Onramp + Ansys FEA** (mid V1/flights) → **MATLAB Simulink** (late V1/V2) |
+| 4 | **Scale & Span** | **`1:2.5` scale (`400 mm` span, `~200 mm` chord)** — 2× `200 mm` mainplane halves + 2× `200 mm` **1-piece** split flaps |
+| 5 | **Pylon Mount** | **F1-inspired Swan-Neck** baseline (single vs. twin finalized in CAD/CFD chat) |
+| 6 | **Airfoil** | **2D Ansys Fluent Trade Study** (Eppler E423 / S1223 / NACA 4412 baseline, TE ≥ 1.2 mm) in dedicated Aero/CFD chat |
+| 7 | **Primary Spar** | **Deferred to CAD/FEA** *(Req: 2-piece mainplane disassembles flat for luggage & meets load-test stiffness; CF vs. alu sized after airfoil/loads)* |
+| 8 | **Actuation Linkage** | **Central F1-Style DRS Pod + Short Pushrods & Bellcranks** (ESP32 & PSU hidden in base "chassis" enclosure) |
+| 9 | **Microcontroller** | **ESP32** *(already owned — S\$0 starter kit cost)* |
+| 10 | **Actuators** | **Functional Spec:** 2× metal-gear digital PWM servos (6V, ≥ 6–10 kg·cm, ≤ 0.18 s/60°); prefer low-profile (`≤ 30 mm` tall) for slim DRS pod; exact SKU picked at SG shop |
+| 11 | **Angle Feedback** | Primary: **AS5600 12-bit magnetic rotary encoders** \| Fallback: **10 kΩ linear pots** *(open to innovative alternatives in electronics chat)* |
+| 12 | **Power & Tools** | **`6V 5A` DC wall adapter** + screw-terminal barrel adapter + **ESP32 screw-terminal breakout** + **compact USB-C soldering iron** (clean harnesses & heat-set inserts) |
+| 13 | **Firmware IDE** | **VS Code + PlatformIO** (`framework = arduino`; seamless upgrade path to STM32/Teensy + full MATLAB/Simulink compatibility) |
+| 14 | **CFD Flow Speed** | **FIA Wind-Tunnel Standard (`40–50 m/s`, $Re \approx 5.5\text{–}6.8\times 10^5$)** + 2D Reynolds-independence study |
+| 15 | **Final Booklet Tool** | **Canva** (visual layout & beautification) + **LaTeX** (crisp math equations), authored by Aadit |
 
 ---
 
 ## 3. System Architecture & Requirements
 
-### 3.1 Mechanical & Aerodynamic Requirements
-| Parameter | Target Specification | Notes |
-| :--- | :--- | :--- |
-| **Scale & Span** | ~1:2.5 scale, **400 mm total span** | Two independent 200 mm left/right split flaps; desktop & luggage friendly |
-| **Total Chord** | ~200 mm (Mainplane ~120 mm, Flap ~90 mm) | ~10–15 mm slot overlap; final gap/overlap tuned via 2D CFD |
-| **Baseline Airfoil** | Inverted **Eppler E423** or **NACA 4412** | Thickened trailing edge (≥ 1.2 mm) for 0.4 mm FDM nozzle & clean CFD mesh |
-| **Max Printed Part Size** | **≤ 170 × 170 × 170 mm** | Fits Bambu A1 Mini with margin; flat-packs for SIN↔SYD luggage |
-| **Primary Structural Spar** | 2× continuous **Ø6 mm or Ø8 mm carbon fiber rods** | Carries bending load across modular mainplane segments |
-| **Actuation Linkage** | Central base/pylon servos → **pushrods + bellcranks** | Minimizes wingtip mass & drag; creates CNC-optimizable structural parts |
-
-### 3.2 Active Aero Operating Modes
+### 3.1 Active Aero Operating Modes
 | Mode | Left / Right Flap AoA | FastF1 Telemetry Trigger |
 | :--- | :--- | :--- |
 | **1. DRS (Low Drag)** | Both ~5°–10° | `DRS >= 10` (active DRS zone) |
@@ -51,128 +54,87 @@ Build a **scale, modular Hardware-in-the-Loop (HIL) active-aero rear wing test r
 | **3. Asymmetric Cornering** | Differential (±10°–15° L/R split) | Cornering detected via speed + track curvature (derived from FastF1 `X, Y`) |
 | **4. Airbrake (Max Drag)** | Both ~60°–70° | Heavy braking (`Brake == True` + deceleration above threshold) |
 
-### 3.3 Electrical, Controls & Software Architecture
-- **Microcontroller:** **ESP32 DevKitC** (USB-Serial @ 115200–921600 baud). Uses dual hardware I2C buses (`Wire`, `Wire1`) so two fixed-address `0x36` AS5600 encoders run without an I2C multiplexer.
-- **Actuators:** 2× high-torque metal-gear digital PWM servos (**DS3218 20 kg·cm** or **MG996R**) with 25T aluminium horns.
-- **Power Architecture:** Dedicated **6V ≥ 4–5A regulated DC power supply** for the servo rail + **1000 µF decoupling capacitor** + common GND with ESP32. *Never power servos from the ESP32 USB 5V pin.*
-- **Angle Feedback:**
-  - *Primary:* 2× **AS5600** 12-bit contactless magnetic rotary encoders (coaxial on flap hinges with diametrically magnetized magnets).
-  - *Fallback:* 2× **10 kΩ linear rotary potentiometers** on ESP32 ADC1 pins.
-- **PC HIL Stack (Python):** `FastF1` (pre-cached locally for offline flights) → Mode Controller → Serial TX/RX at 20–50 Hz → Live Matplotlib/PyQtGraph telemetry dashboard + CSV logger (`t, theta_L_cmd, theta_R_cmd, theta_L_act, theta_R_act`).
-- **ESP32 Firmware (C++ / PlatformIO or Arduino):** Parses target angles, enforces **hard software end-stops** and **slew-rate limiting**, outputs servo PWM, reads encoders at 50–100 Hz, and streams feedback packets back to Python.
+### 3.2 Packaging & Showpiece Architecture
+- **Base Pedestal ("Chassis"):** Houses ESP32 (on screw-terminal breakout), power rail, and `1000 µF` decoupling cap; only **1× USB-C** and **1× 6V DC jack** exit cleanly at the rear.
+- **Central F1 DRS Pod:** Houses 2× compact metal-gear servos driving short, rigid pushrods & bellcranks to left/right split flaps.
+- **Endplates / Splitter:** Concealed recessed pockets for coaxial AS5600 encoders with hidden wire channels routed down into the base.
 
-### 3.4 Simulation & V1 Hardware Validation Strategy (No Wind Tunnel Required)
-1. **Virtual Aerodynamics (Ansys Fluent — Main PC):**
-   - 2D multi-element parametric sweep (slot gap, overlap, AoA) → 3D wing across all 4 modes → generate **$C_L$, $C_D$, $L/D$ aero map** and pressure loads.
-2. **Structural FEA & Optimization (Ansys Mechanical / Fusion — Main PC):**
-   - Import CFD peak pressure loads (Airbrake & Max Downforce) into structural FEA → run **Topology Optimization** on **pylon-to-mainplane bracket** and **flap bellcrank** with 2.5/3-axis CNC constraints.
-3. **Physical V1 Hardware Verification (Benchtop Rig — Singapore):**
-   - **Test 1 — Step-Response & Bandwidth:** DRS open/close rise time, overshoot, settling time, steady-state error.
-   - **Test 2 — Full-Lap FastF1 HIL Replay:** Monza (DRS/Airbrake) & Silverstone/Suzuka (Asymmetric Cornering) — quantify Commanded vs. Actual tracking RMSE and phase lag.
-   - **Test 3 — Static Dead-Weight Structural Load Test:** Apply CFD-derived equivalent peak loads using calibrated weights; measure tip/flap deflection & confirm zero servo slip.
+### 3.3 Simulation & Non-Wind-Tunnel V1 Hardware Validation
+1. **CFD (Ansys Fluent — Main PC):** 2D airfoil + slot trade study & Reynolds-independence check (30 / 50 / 80 m/s) → 3D 4-mode aero map at **40–50 m/s** ($C_L$, $C_D$, $L/D$, pressure loads).
+2. **FEA & Topology Optimization (Ansys Mechanical — Main PC):** Peak Airbrake/Downforce load cases → Topology Optimization on **swan-neck pylon bracket (Interface A)** and **flap bellcrank (Interface B)** with 2.5/3-axis CNC draw constraints.
+3. **Physical V1 Hardware Verification (`06_testing/test_plans/TEST_PLAN_V1.md`):**
+   - **Test 1:** DRS & Airbrake step-response (rise time, overshoot, settling time, steady-state error).
+   - **Test 2:** Full-lap FastF1 HIL replay (Monza + Silverstone/Suzuka — Commanded vs. Actual RMSE & phase lag).
+   - **Test 3:** Static dead-weight structural load test simulating CFD peak loads vs. FEA deflection prediction.
 
 ---
 
 ## 4. Explicit V1 → V2 Modular Interface Specification
-*Full dimensional tolerances tracked in [`01_docs/INTERFACE_CONTROL.md`](01_docs/INTERFACE_CONTROL.md).*
+*Full dimensional tolerances frozen during CAD in [`01_docs/INTERFACE_CONTROL.md`](01_docs/INTERFACE_CONTROL.md).*
 
-- **Interface A — Pylon-to-Mainplane Bracket:** Standardized flat mounting pad with **4× M4 bolt pattern** + **2× Ø4 mm alignment pin holes**. V1 uses M4 brass heat-set inserts in PETG/PLA+; V2 uses tapped M4 holes in CNC 6061-T6 aluminium.
-- **Interface B — Flap Bellcrank & Hinge:** Planar 2.5D profile (constant 5 mm thickness for easy 2.5-axis CNC milling in V2), **Ø5 mm pivot shaft** in **MR105ZZ / 685ZZ** flanged bearings, fixed pushrod clevis hole radii (e.g., 20 mm / 25 mm).
-- **Interface C — Rig Baseplate:** Standardized M5 bolted footprint allowing drop-in transfer from V1 desktop baseplate (acrylic/plywood) to V2 aluminium baseplate.
-
----
-
-## 5. Documentation & Dual-PC GitHub Workflow
-
-### 5.1 Documentation Cadence (3-Speed Rhythm)
-- **As You Go (2 mins, raw bullets):** Log trade-offs in `01_docs/DECISION_LOG.md`, print/fitment issues in `01_docs/PROTOTYPING_LOG.md`, purchases in `01_docs/bom_and_cost/BOM_COST_TRACKER.csv`, and drop raw photos/screenshots into `01_docs/media/`.
-- **Weekly (20–30 mins):** Update progress checkboxes here, sync with Command Center chat, verify key plots/data are committed.
-- **Phase End & Offline Flights (Authored by Aadit):** Compile verified numbers, plots, and renders into a polished **10–16 page visual Engineering Design Booklet (PDF)** in Canva/Figma (or Overleaf) with a QR code linking to an **Unlisted YouTube** HIL demo video and this GitHub repo.
-
-### 5.2 Laptop ↔ Main PC Workflow (Zero OneDrive)
-- **Laptop (Project Lead + HIL + Travel):** Day-to-day planning, Python HIL, ESP32 firmware, documentation, CAD modeling, and benchtop testing.
-- **Main PC (Simulation Workstation):** Heavy Ansys Fluent (CFD) and Ansys Mechanical (FEA / Topology Opt) solves.
-- **Sync Habit:** Keep repo outside OneDrive (e.g., `C:\Projects\active-rear-wing`) on both machines. Always **`git pull` before starting** and **`git push` when stopping**. `.gitignore` blocks multi-GB Ansys solver files and `.mp4` videos; only lightweight `.STEP` inputs, aero-map `.csv`s, and `.png` plots sync via GitHub.
+- **Interface A — Swan-Neck Pylon-to-Mainplane Bracket:** Standardized flat pad, **4× M4** bolt pattern + **2× Ø4 mm** alignment pins (V1: M4 brass heat-set inserts in PETG; V2: tapped M4 in CNC 6061-T6).
+- **Interface B — Flap Bellcrank & Hinge:** Planar 2.5D profile (`5 mm` constant thickness for 2.5-axis CNC), **Ø5 mm** pivot in **MR105ZZ / 685ZZ** flanged bearings, fixed pushrod clevis hole radii.
+- **Interface C — Rig Baseplate:** Standardized M5 pylon mount footprint for drop-in transfer from V1 baseplate to V2 aluminium baseplate.
 
 ---
 
-## 6. Preliminary Singapore BOM (V1)
-*Full live cost & mass tracker in [`01_docs/bom_and_cost/BOM_COST_TRACKER.csv`](01_docs/bom_and_cost/BOM_COST_TRACKER.csv).*
-*Local SG Vendors: **Sim Lim Tower (B1 / 3F)**, **Sgbotic**, **Cytron**, **Shopee / Amazon SG**.*
+## 5. Development Philosophy: 5-Swimlane Parallel "Fail as You Fly" Model
 
-- **Electronics & Power (~S\$40–60):** 1–2× ESP32 DevKitC, 6V 5A DC PSU + barrel breakout + 1000 µF cap, breadboard/jumper/22 AWG wire kit.
-- **Actuation & Sensing (~S\$34–52):** 2× DS3218 (or MG996R) metal-gear servos + 25T aluminium horns; 2× AS5600 magnetic encoders (*fallback: 2× 10 kΩ linear potentiometers*).
-- **Mechanical & Structure (~S\$58–85):** 2× Ø6/8 mm carbon fiber spar rods (500 mm), M3 pushrods & ball-link clevises, MR105ZZ/685ZZ bearings, M3/M4 socket-head hardware + brass heat-set inserts, acrylic/plywood baseplate.
-- **Filament (~S\$22–45):** 1–2 kg PETG or PLA+ (matte black / CF-look).
-- **Estimated V1 Total:** **~S\$155–S\$245 SGD** (excl. 3D printer).
+To prevent burnout on any single subsystem and catch hardware bugs early, work rotates continuously across **5 parallel swimlanes**:
+1. **Mechanical / CAD** *(SOLIDWORKS + CSWA)*
+2. **Electrical / Firmware** *(ESP32 + PlatformIO)*
+3. **HIL Coding** *(Python + FastF1 + MATLAB/Simulink)*
+4. **CFD / FEA Simulation** *(Main PC Ansys Fluent/Mechanical + Ansys Certs)*
+5. **Manufacturing & Rapid Testing** *(Bambu P2S + Benchtop Validation)*
+
+### 3-Stage Rapid Hardware Ladder
+- **Stage 0 — Tolerance & Interface Coupons (Starts ~Dec 18 on P2S arrival):** 20-min test prints for bearing press-fits, heat-set insert bores, and encoder magnet alignment.
+- **Stage 1 — Single-Flap "Iron Bird" Testbed (Late Dec – Early Jan):** Print a 40 mm wing slice (1 hinge, 1 bellcrank, 1 servo, 1 pushrod, 1 encoder) hooked to **live FastF1 telemetry** to kill backlash/binding bugs early.
+- **Stage 2 — Full Split-Flap Wing V1.0 → V1.1 (Mid Jan – Feb 12):** Full 400 mm assembly using proven Stage 1 joints, followed by rapid V1.1 upgrades and full hardware verification.
 
 ---
 
-## 7. Phased Roadmap
+## 6. Phased Roadmap
 
-> **`[OFFLINE FLIGHT]`** = Can be executed 100% offline during ~40+ hrs of SYD↔SIN↔ZRH daytime flights.
+> **`[OFFLINE FLIGHT]`** = 100% offline tasks sized for ~40+ hrs of SYD↔SIN↔ZRH daytime flights.
 
-### Phase 1 — V1 Build (Dec 8 – Feb 9 | 9 Weeks)
+### Phase 1 — V1 Build (Dec 13 – Feb 12 | Flight to Sydney: Feb 13)
 
-- [ ] **Week 1 (Dec 8–14) — Architecture Freeze & Procurement**
-  - [ ] Move repo out of OneDrive to `C:\Projects\active-rear-wing` & push initial commit to private GitHub repo.
-  - [ ] Confirm 3D printer, Switzerland dates, and parallel certs.
-  - [ ] Source V1 BOM in Singapore (Sim Lim Tower / Amazon SG / Shopee).
-  - [ ] Pre-cache 2–3 FastF1 race sessions (Monza, Silverstone, Suzuka) into `05_hil_software/fastf1_cache/`.
-  - [ ] Lock baseline airfoil & run initial 2D CFD baseline.
+- [ ] **Sprint 1 (Dec 13–20) — Setup, Breadboard HIL & P2S Stage 0 Coupons**
+  - [ ] *HIL Coding:* Pre-cache Monza, Silverstone, Suzuka sessions into `05_hil_software/fastf1_cache/`; start Python mode logic.
+  - [ ] *Electrical:* Set up VS Code + PlatformIO with owned ESP32 kit; verify USB-Serial echo & PWM test.
+  - [ ] *Aero/Sim (Cert: Ansys CFD):* Start 2D airfoil trade study (E423 / S1223 / NACA 4412) + 2D $Re$-independence check on Main PC.
+  - [ ] *Mfg (P2S arrives ~Dec 18):* Print **Stage 0 tolerance coupons** (bearing seats, heat-set inserts, encoder mount).
+  - [ ] *Procurement:* SG hardware run (servos per #10 spec, encoders/pots, 6V 5A PSU + screw terminals, USB-C iron, bearings, M3/M4 hardware, PETG filament).
 
-- [ ] **Week 2 (Dec 15–21) — Breadboard HIL Prototype**
-  - [ ] Wire ESP32 + servos + external 6V PSU + encoders on breadboard; document in `04_firmware/schematics/PINOUT.md`.
-  - [ ] Write minimal ESP32 serial receiver + software end-stops/slew limiter.
-  - [ ] **`[OFFLINE FLIGHT]`** Build Python FastF1 mode controller (DRS, Downforce, Asymmetric, Airbrake) & live plotter using cached sessions.
-  - [ ] Milestone: Live benchtop servos tracking real F1 telemetry.
+- [ ] **Sprint 2 (Dec 21–Jan 3) — Stage 1 "Iron Bird" Single-Flap HIL Rig**
+  - [ ] *Mech/CAD (Cert: CSWA):* Design & print **Stage 1 Iron Bird** (40 mm wing slice + central pod mockup + bellcrank + pushrod).
+  - [ ] *Electrical & HIL:* Hook live FastF1 telemetry → ESP32 → Iron Bird servo → encoder feedback; tune end-stops & slew limits.
+  - [ ] *Aero/Sim:* Finalize 2D airfoil & slot geometry; begin 3D wing CAD & 3D 4-mode Ansys Fluent aero map (`40–50 m/s`).
+  - [ ] *Rapid Iteration:* Log every backlash/fitment fix in `01_docs/PROTOTYPING_LOG.md`.
 
-- [ ] **Week 3 (Dec 22–28) — Primary Wing & Modular Linkage CAD**
-  - [ ] **`[OFFLINE FLIGHT]`** Model mainplane segments (≤ 170 mm), split flaps, endplates, and CF spar channels in SOLIDWORKS.
-  - [ ] **`[OFFLINE FLIGHT]`** Design & lock **Interfaces A, B, and C** (`INTERFACE_CONTROL.md`) for pylon bracket, bellcranks, and baseplate.
-  - [ ] Export `.STEP` files to `02_cad/exports_step/` and push to GitHub for Main PC simulation.
+- [ ] **Sprint 3 (Jan 4–11) — Full Wing CAD Freeze, FEA & Topology Opt**
+  - [ ] *Mech/CAD:* Model full `400 mm` split-flap wing (2× 200 mm mainplane + 2× 200 mm 1-piece flaps + endplates + swan-neck + DRS pod + base enclosure); lock **Interfaces A, B, C** in `INTERFACE_CONTROL.md`; size spar (#7).
+  - [ ] *Sim (Cert: Ansys FEA + MATLAB Onramp):* Run 3D CFD peak loads into Ansys Mechanical FEA & Topology Optimization on swan-neck bracket & bellcrank.
+  - [ ] *Mfg:* Start early prints of base enclosure / endplates if CAD is ready before departure.
 
-- [ ] **Week 4 (Dec 29–Jan 4) — CFD Aero Map & Structural FEA / Topology Optimization**
-  - [ ] Run 3D Ansys Fluent CFD across all 4 modes on Main PC; export $C_L$, $C_D$, $L/D$ aero map & pressure contours.
-  - [ ] Run Ansys Mechanical FEA on peak Airbrake/Downforce loads.
-  - [ ] Run Topology Optimization (2.5/3-axis CNC constraints) on pylon bracket & bellcrank; export optimized geometry.
-  - [ ] **`[OFFLINE FLIGHT]`** Post-process simulation CSVs, generate clean plots, update `SIM_LOG.md`, and advance parallel certs.
+- [ ] **Switzerland Ski Week Off (Jan 12–18)**
+  - [ ] Rest & ski!
+  - [ ] **`[OFFLINE FLIGHT]`** *(SIN↔ZRH flights)*: Polish SOLIDWORKS drawings/CSWA prep, MATLAB Onramp, post-process CFD/FEA CSVs, or draft Canva booklet layout/LaTeX equations.
 
-- [ ] **Week 5 (Jan 5–11) — Switzerland Week Off *(Placeholder — shift to confirmed dates)***
-  - [ ] Rest & travel.
-  - [ ] **`[OFFLINE FLIGHT]`** *(Optional)* Polish SOLIDWORKS drawings, write Engineering Design Booklet outline, or prep certs on flights.
+- [ ] **Sprint 4 (Jan 19–Feb 1) — Full V1.0 Assembly, Rapid V1.1 Iteration & HIL Calibration**
+  - [ ] *Mfg:* Print full V1.0 wing, swan-neck, DRS pod, bellcranks, and base enclosure on P2S.
+  - [ ] *Assembly:* Install heat-set inserts, bearings, spars, custom-length soldered wire harness, servos, and encoders.
+  - [ ] *HIL & Firmware:* Calibrate left/right encoder zero-points; run full-lap Monza & Silverstone/Suzuka closed-loop replays; iterate any mechanical weak points to **V1.1**.
 
-- [ ] **Week 6 (Jan 12–18) — FDM Printing & Mechanical Assembly**
-  - [ ] Print wing segments, endplates, brackets, and bellcranks; log print iterations/tolerances in `PROTOTYPING_LOG.md`.
-  - [ ] Install M3/M4 heat-set inserts, MR105ZZ bearings, CF spars, servos, encoders, and pushrods.
-  - [ ] Dry-fit full mechanical sweep and verify zero binding across all 4 modes.
-
-- [ ] **Week 7 (Jan 19–25) — Full HIL Integration & Calibration**
-  - [ ] Calibrate AS5600 zero-points and map servo PWM ↔ true flap angle.
-  - [ ] Tune slew-rate limits, end-stops, and serial loop rate (20–50 Hz).
-  - [ ] Run first full-lap closed-loop HIL replays (Monza + Silverstone/Suzuka) with live Commanded vs. Actual logging.
-
-- [ ] **Week 8 (Jan 26–Feb 1) — Hardware Verification & Structural Testing**
-  - [ ] Execute V1 Test Plan (`06_testing/test_plans/TEST_PLAN_V1.md`):
-    - [ ] Step-response & DRS latency test.
-    - [ ] Full-lap HIL tracking RMSE & phase-lag analysis.
-    - [ ] Static dead-weight load test vs. FEA deflection prediction.
-  - [ ] Generate final validation plots & record raw demo video clips.
-
-- [ ] **Week 9 (Feb 2–Feb 9) — V1 Freeze, Booklet Draft & Pack for Sydney**
-  - [ ] Finalize V1 BOM cost & measured mass budget (`BOM_COST_TRACKER.csv`).
-  - [ ] Edit & upload V1 HIL demo video to Unlisted YouTube.
-  - [ ] **`[OFFLINE FLIGHT]`** Draft V1 sections of the **Engineering Design Booklet** (in your own voice) on SIN→SYD flight.
-  - [ ] Disassemble wing along CF spars for safe luggage transport to Sydney.
+- [ ] **Sprint 5 (Feb 2–Feb 12) — Hardware Verification, Demo Video & Pack**
+  - [ ] *Testing (`TEST_PLAN_V1.md`):* Execute DRS/Airbrake step-response, full-lap tracking RMSE, and static dead-weight load test vs. FEA deflection.
+  - [ ] *Controls (Cert: MATLAB Simulink):* Fit Simulink actuator model to real step-response CSV (stretch).
+  - [ ] *Docs & Media:* Finalize V1 `BOM_COST_TRACKER.csv` (actual SGD + measured mass); shoot & upload Unlisted YouTube HIL demo video.
+  - [ ] *Pack (Feb 12):* Disassemble 2-piece wing along spars for safe Feb 13 flight to Sydney.
+  - [ ] **`[OFFLINE FLIGHT]`** *(Feb 13 SIN→SYD)*: Write V1 sections of your **Canva + LaTeX Engineering Design Booklet** in your own voice.
 
 ### Phase 2 — V2 Upgrade (UNSW Term 1)
-- [ ] **Milestone 2.1 (Weeks 1–3):** Complete UNSW Kirby Makerspace CNC induction; generate 2.5/3-axis CAM toolpaths for Topology-Optimized pylon bracket & bellcranks (6061-T6 aluminium).
-- [ ] **Milestone 2.2 (Weeks 4–6):** Machine aluminium brackets/bellcranks; drop-in swap onto V1 wing via locked Interfaces A & B; upgrade rig baseplate.
-- [ ] **Milestone 2.3 (Weeks 7–10):** Re-run static load & HIL repeatability tests; publish **V1 (FDM) vs. V2 (CNC Aluminium)** weight, stiffness, and backlash comparison + optional MATLAB/Simulink model; finalize **Engineering Design Booklet (PDF)** and public GitHub portfolio `README.md`.
-
----
-
-## 8. Immediate Next Steps (Command Center Handoff)
-1. Move this folder out of OneDrive to `C:\Projects\active-rear-wing` and run `git init` + push to your private GitHub repo.
-2. Confirm `[TBD]` items in Section 2 (printer model, Switzerland dates, parallel certs).
-3. Start **Week 1 Procurement** using `01_docs/bom_and_cost/BOM_COST_TRACKER.csv`.
+- [ ] **Milestone 2.1 (Weeks 1–3):** UNSW Kirby Makerspace CNC induction; 2.5/3-axis CAM toolpaths for Topology-Optimized swan-neck bracket & bellcranks (`6061-T6`).
+- [ ] **Milestone 2.2 (Weeks 4–6):** Machine aluminium parts; drop-in swap onto V1 wing via locked Interfaces A & B; upgrade baseplate.
+- [ ] **Milestone 2.3 (Weeks 7–10):** Re-run static load & HIL repeatability tests; publish **V1 (FDM) vs. V2 (CNC Aluminium)** weight, stiffness & backlash comparison + Simulink validation; finalize **Canva + LaTeX Engineering Design Booklet (PDF)** & public GitHub portfolio `README.md`.
