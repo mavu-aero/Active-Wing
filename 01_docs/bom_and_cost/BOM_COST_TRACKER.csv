@@ -1,0 +1,13 @@
+Item_ID,Phase,Subsystem,Component,Spec_or_Fallback,Qty,Est_Unit_SGD,Actual_Unit_SGD,Actual_Total_SGD,Est_Mass_g,Actual_Mass_g,Vendor,Status,Notes
+BOM-01,V1,Electronics,ESP32 DevKitC (USB-C),ESP32-WROOM / ESP32-S3,2,10.00,,,20,,Sim Lim / Shopee,Planned,1 active + 1 spare
+BOM-02,V1,Actuation,Digital Metal-Gear Servo,DS3218 (20kg-cm) + 25T Alu Horn (Fallback: MG996R),2,16.00,,,120,,Shopee / Amazon SG,Planned,Left + Right split flaps
+BOM-03,V1,Sensing,AS5600 Magnetic Rotary Encoder,12-bit I2C + diametric magnet (Fallback: 10k linear pot),2,7.00,,,10,,Shopee / Cytron / Sgbotic,Planned,Coaxial flap angle feedback
+BOM-04,V1,Power,6V 5A DC Power Supply + Barrel Breakout,Dedicated servo rail + 1000uF cap,1,18.00,,,0,,Sim Lim Tower,Planned,Off-wing bench PSU
+BOM-05,V1,Electronics,Wiring & Prototyping Kit,Breadboard + jumpers + 22AWG wire + JST headers,1,15.00,,,25,,Sim Lim Tower B1,Planned,Common GND rail
+BOM-06,V1,Structure,Carbon Fiber Spar Rods,OD 6mm or 8mm x 500mm,2,8.00,,,40,,Shopee / RC Shop,Planned,Mainplane primary spars
+BOM-07,V1,Linkages,M3 Pushrods & Ball-Link Clevises,Threaded rod + low-slop RC ball links,4,3.50,,,20,,RC Shop / Shopee,Planned,Servo-to-bellcrank & flap links
+BOM-08,V1,Bearings,Miniature Flanged Ball Bearings,MR105ZZ or 685ZZ (pack of 10),1,10.00,,,20,,Shopee / Bearing Shop,Planned,5mm flap pivot shafts
+BOM-09,V1,Fasteners,M3 & M4 Hardware + Brass Heat-Set Inserts,Socket-head screws + nuts + M3/M4 inserts,1,22.00,,,40,,Sim Lim / Shopee,Planned,Enables V1->V2 modularity
+BOM-10,V1,Materials,FDM Filament (1kg spool),PETG or PLA+ (Matte Black / CF-look),1,28.00,,,350,,Shopee / Local SG,Planned,Wing + endplates + V1 brackets
+BOM-11,V1,Test Rig,Desktop Rig Baseplate,6-10mm Acrylic or Plywood (~400x250mm),1,12.00,,,0,,Hardware / Acrylic Shop,Planned,Off-wing rig base
+BOM-12,V2,Structure,6061-T6 Aluminium Stock (Pylon Bracket & Bellcranks),UNSW Kirby Makerspace CNC swap,1,35.00,,,90,,UNSW / Local Metal Supplier,Future_V2,Drop-in Interfaces A & B

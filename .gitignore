@@ -1,0 +1,70 @@
+# ==========================================
+# Active Rear Wing — .gitignore
+# ==========================================
+
+# --- OS & Editor Clutter ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+.vscode/
+.idea/
+
+# --- SOLIDWORKS Temp & Lock Files ---
+~$*
+*.tmp
+swxJRNL.swj
+*.bak
+
+# --- Ansys Fluent / Mechanical Heavy Solver Files ---
+# Keep only lightweight exported CSVs, plots (.png/.pdf), and optimized .STEP/.STL
+*_files/
+*.cas
+*.cas.h5
+*.cas.gz
+*.dat
+*.dat.h5
+*.dat.gz
+*.msh
+*.msh.h5
+*.rst
+*.rth
+*.db
+*.dbb
+*.full
+*.esav
+*.emat
+*.err
+*.out
+*.log
+*.wbpj.bak
+*.trn
+*.jou~
+
+# --- Python & FastF1 Local Cache ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+05_hil_software/fastf1_cache/*
+!05_hil_software/fastf1_cache/.gitkeep
+
+# --- ESP32 / PlatformIO / Arduino Build Artifacts ---
+.pio/
+build/
+*.elf
+*.bin
+*.hex
+
+# --- Heavy Raw Media (Host Final Demos on Unlisted YouTube) ---
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.wav
+*.zip
+*.7z
+*.rar
