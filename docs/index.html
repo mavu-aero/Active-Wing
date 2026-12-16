@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Active Rear Wing</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div>
+        <h1>Active Rear Wing</h1>
+        <p class="subtitle" id="header-meta">Sprint 1 · 58 days to V1 freeze (Feb 12)</p>
+      </div>
+      <div class="top-right" id="pace-status">On track</div>
+    </header>
+
+    <!-- 4 quiet metrics, borderless -->
+    <section class="metrics" aria-label="Key metrics">
+      <div class="metric">
+        <div class="metric-val" id="m-progress">9%</div>
+        <div class="metric-lbl" id="m-progress-sub">8 / 88 pts · 1.25× pace</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="m-wip">1 / 2</div>
+        <div class="metric-lbl" id="m-wip-sub">in progress (WIP limit)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="m-spend">S$0</div>
+        <div class="metric-lbl" id="m-spend-sub">of S$212 V1 budget</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="m-gate">Dec 18</div>
+        <div class="metric-lbl" id="m-gate-sub">Bambu Lab P2S arrival</div>
+      </div>
+    </section>
+
+    <!-- Quiet burn-up line -->
+    <section class="chart-section" aria-label="Progress vs schedule">
+      <div class="section-row">
+        <span class="section-title">Burn-up</span>
+        <span class="muted small" id="burnup-caption">Planned vs. done (V1 scope, ski week Jan 12–18 off)</span>
+      </div>
+      <div id="burnup" class="burnup"></div>
+    </section>
+
+    <!-- 1. DOING NOW -->
+    <section class="task-section">
+      <div class="section-row">
+        <span class="section-title">Doing now <span class="count" id="count-active">1</span></span>
+        <span class="wip-note" id="wip-note"></span>
+      </div>
+      <ul class="task-list" id="list-active"></ul>
+    </section>
+
+    <!-- 2. LEFT TO DO -->
+    <section class="task-section">
+      <div class="section-row">
+        <span class="section-title">Left to do <span class="count" id="count-todo">19</span></span>
+        <div class="filters">
+          <button type="button" class="filter-link is-active" data-filter="all">All</button>
+          <button type="button" class="filter-link" data-filter="current">This sprint</button>
+          <button type="button" class="filter-link" data-filter="critical">Critical path</button>
+          <button type="button" class="filter-link" data-filter="flight">Flights</button>
+        </div>
+      </div>
+
+      <form class="quick-add" id="quick-add-form">
+        <input type="text" id="quick-add-input" placeholder="Add something to do…" autocomplete="off" />
+        <select id="quick-add-sprint" aria-label="Sprint">
+          <option value="S1">Sprint 1</option>
+          <option value="S2">Sprint 2</option>
+          <option value="S3">Sprint 3</option>
+          <option value="SKI">Ski Week</option>
+          <option value="S4">Sprint 4</option>
+          <option value="S5">Sprint 5</option>
+          <option value="P2">Phase 2</option>
+        </select>
+        <button type="submit" class="text-btn">Add</button>
+      </form>
+
+      <div id="list-todo"></div>
+    </section>
+
+    <!-- 3. DONE -->
+    <section class="task-section">
+      <details id="done-details" open>
+        <summary class="section-row summary-row">
+          <span class="section-title">Done <span class="count" id="count-done">3</span></span>
+          <span class="muted small">toggle</span>
+        </summary>
+        <ul class="task-list task-list-done" id="list-done"></ul>
+      </details>
+    </section>
+
+    <footer class="foot">
+      <span class="muted small" id="foot-sync">Local · synced 2026-12-16</span>
+      <div class="foot-actions">
+        <button type="button" class="link-btn" id="btn-copy">Copy summary</button>
+        <button type="button" class="link-btn" id="btn-export">Export JSON</button>
+        <button type="button" class="link-btn" id="btn-reset">Reset</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
