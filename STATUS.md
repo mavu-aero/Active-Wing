@@ -1,7 +1,7 @@
 # PROJECT STATUS — Active Rear Wing (HIL Adaptive Split-Flap)
 
 > **Command Center Dashboard** | Synced with [`PROJECT_PLAN.md`](PROJECT_PLAN.md), [`01_docs/DECISION_LOG.md`](01_docs/DECISION_LOG.md), [`01_docs/INTERFACE_CONTROL.md`](01_docs/INTERFACE_CONTROL.md), and [`01_docs/bom_and_cost/BOM_COST_TRACKER.csv`](01_docs/bom_and_cost/BOM_COST_TRACKER.csv)
-> **Last Updated:** 2026-12-14 | **Current Phase:** Phase 1 (V1 Build) — **Sprint 1 (Dec 13–20)**
+> **Last Updated:** 2026-12-16 | **Current Phase:** Phase 1 (V1 Build) — **Sprint 1 (Dec 13–20)**
 
 ---
 
@@ -24,7 +24,7 @@
 | :--- | :--- | :---: | :--- |
 | **CFD / FEA Sim** | Intro to Ansys Fluent cert → `CFD-000` (2D Re-independence) & `CFD-001` (2D airfoil/slot trade study) | **Up Next** | Start Ansys Fluent certification modules on Main PC |
 | **HIL Coding** | Pre-cache Monza, Silverstone, Suzuka (`05_hil_software/fastf1_cache/`) & draft Python mode logic | Queued | Spin up HIL Python chat / cache sessions |
-| **Electrical / Firmware** | VS Code + PlatformIO (`framework = arduino`) on owned ESP32; USB-Serial echo & PWM test | Queued | Initialize PlatformIO project & blink/PWM smoke test |
+| **Electrical / Firmware** | VS Code + PlatformIO (`framework = arduino`) on owned ESP32; USB-Serial echo & PWM test | **In Progress** | Cirkit ESP32 sim verified (`04_firmware/schematics/PINOUT.md`); flash `04_firmware/esp32_controller/` to physical ESP32 after CFD |
 | **Mechanical / CAD** | Prep Stage 0 tolerance coupons (bearing seats, M3/M4 inserts, AS5600 mount); CSWA prep | Queued | Model Stage 0 test coupons before P2S arrives |
 | **Mfg & Procurement** | Receive Bambu P2S (~Dec 18), print Stage 0 coupons, execute SG hardware run | Queued | Plan Sim Lim / Shopee / RC shop hardware run |
 

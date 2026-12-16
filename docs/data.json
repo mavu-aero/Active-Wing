@@ -4,7 +4,7 @@
                  "subtitle":  "1:2.5 Scale HIL Adaptive Split-Flap Aero Rig",
                  "repo":  "mavu-aero/Active-Wing",
                  "lead":  "Aadit",
-                 "generatedAt":  "2026-12-16T06:06:25Z",
+                 "generatedAt":  "2026-12-16T07:08:18Z",
                  "startDate":  "2026-12-13",
                  "v1FreezeDate":  "2027-02-12",
                  "sydneyFlightDate":  "2027-02-13",
@@ -987,6 +987,11 @@
                      }
                  ],
     "commits":  [
+                    {
+                        "hash":  "9aedad2",
+                        "date":  "2026-12-16",
+                        "message":  "Add project dashboard and data sync tools"
+                    },
                     {
                         "hash":  "4a8067b",
                         "date":  "2026-12-16",
