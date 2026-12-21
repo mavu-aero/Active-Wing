@@ -10,7 +10,7 @@
 
 ## 1. Project Overview & Goals
 
-Build a **scale (`1:2.5`, `400 mm` span), modular Hardware-in-the-Loop (HIL) active-aero rear wing showpiece & test rig** inspired by modern F1 rear wings and driven in real time by actual circuit telemetry from the **FastF1 Python API**.
+Builda **scale (`1:2.5`, `400 mm` span), modular Hardware-in-the-Loop (HIL) active-aero rear wing showpiece & test rig** inspired by modern F1 rear wings and driven in real time by actual circuit telemetry from the **FastF1 Python API**.
 
 - **Operating Modes:** DRS (low drag), High-Speed Downforce, Asymmetric Cornering (independent left/right split-flap actuation), and Airbrake.
 - **Closed-Loop HIL Pipeline:** Python (`FastF1` telemetry + mode controller) → ESP32 Microcontroller → Metal-gear digital servos (in central F1 DRS pod) → Rotary encoder feedback logging **Commanded vs. Actual** flap angles.
