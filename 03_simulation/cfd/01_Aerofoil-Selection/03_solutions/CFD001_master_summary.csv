@@ -1,0 +1,2 @@
+Combo,Folder,C_L_max,AoA_C_L_max,Stall_AoA,Stall_Drop_pct,LD_max,AoA_LD_max,C_L_DRS_5,C_D_DRS_5,C_L_DRS_7,C_D_DRS_7,C_L_DF_32,C_D_DF_32,LD_DF_32,DRS_Delta_CD_5_pct,DRS_Delta_CD_7_pct,C_L_AB_65,C_D_AB_65,AB_Drag_Ratio_65_32,Peak_Torque_kgcm,AoA_Peak_Torque,Peak_Downforce_400mm_N,Airbrake_Drag_400mm_N
+LS(1) + LS(1),01_NASA-NASA,2.4615,40.0000,45.0000,29.4771,62.8728,15.0000,0.7039,0.0165,0.8447,0.0173,2.2971,0.0533,43.1033,69.0855,67.5903,1.3325,0.2876,5.3960,3.0688,65.0000,301.5306,35.2262
