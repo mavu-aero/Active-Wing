@@ -55,13 +55,6 @@ COEFF_TO_NEWTONS = Q_INF * S_FULL_3D  # 122.5 N per unit C_L or C_D
 
 BASE_ANGLE_DEG = 32.0
 
-# Operating mode bands (absolute flap angle, deg)
-MODE_BANDS = [
-    ("DRS", 5.0, 10.0, "#3B82F6"),          # Blue
-    ("Downforce", 30.0, 35.0, "#10B981"),   # Emerald
-    ("Airbrake", 60.0, 65.0, "#EF4444"),    # Red
-]
-
 # Publication color palette (colorblind-friendly, high contrast for Canva)
 COMBO_STYLES: Dict[str, Dict[str, str]] = {
     "01_NASA-NASA": {
@@ -177,27 +170,6 @@ def load_workbench_csv(csv_path: Path) -> Tuple[pd.DataFrame, str]:
     return out, header_comment
 
 
-def add_mode_bands(ax: plt.Axes, show_labels: bool = True) -> None:
-    """Shade DRS, High-Speed Downforce, and Airbrake flap-angle zones."""
-    ylim = ax.get_ylim()
-    for name, x0, x1, color in MODE_BANDS:
-        ax.axvspan(x0, x1, color=color, alpha=0.09, zorder=0)
-        if show_labels:
-            ax.text(
-                0.5 * (x0 + x1),
-                0.97,
-                name,
-                transform=ax.get_xaxis_transform(),
-                ha="center",
-                va="top",
-                fontsize=8.2,
-                fontweight="bold",
-                color=color,
-                alpha=0.9,
-            )
-    ax.set_ylim(ylim)
-
-
 def compute_metrics(df: pd.DataFrame) -> Dict[str, float]:
     """Extract key CFD-001 performance metrics for tables and physics checks."""
     angles = df["Abs_Angle_Deg"].to_numpy()
@@ -289,7 +261,6 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.set_ylabel("Downforce Coefficient, $C_L$")
     ax.set_title("Downforce ($C_L$) vs. Flap Angle")
     ax.set_ylim(0, max(df["C_L"]) * 1.18)
-    add_mode_bands(ax, show_labels=True)
     ax.annotate(
         f"Peak $C_L$ = {m['C_L_max']:.3f}\n@ {m['AoA_C_L_max']:.0f}°",
         xy=(m["AoA_C_L_max"], m["C_L_max"]),
@@ -306,21 +277,22 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.set_ylabel("Drag Coefficient, $C_D$")
     ax.set_title("Drag ($C_D$) vs. Flap Angle")
     ax.set_ylim(0, max(df["C_D"]) * 1.18)
-    add_mode_bands(ax, show_labels=True)
+    idx_cd_min = int(np.argmin(df["C_D"].to_numpy()))
+    idx_cd_max = int(np.argmax(df["C_D"].to_numpy()))
     ax.annotate(
-        f"DRS (5°): {m['C_D_DRS_5']:.4f}\n($\\Delta C_D$ = -{m['DRS_Delta_CD_5_pct']:.1f}% vs 32°)",
-        xy=(5.0, m["C_D_DRS_5"]),
-        xytext=(12.0, max(df["C_D"]) * 0.25),
+        f"Min $C_D$ = {df['C_D'].iloc[idx_cd_min]:.4f}\n@ {df['Abs_Angle_Deg'].iloc[idx_cd_min]:.0f}°",
+        xy=(df["Abs_Angle_Deg"].iloc[idx_cd_min], df["C_D"].iloc[idx_cd_min]),
+        xytext=(13.0, max(df["C_D"]) * 0.24),
         arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=1.1),
-        fontsize=8.5,
+        fontsize=8.6,
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#93C5FD", alpha=0.95),
     )
     ax.annotate(
-        f"Airbrake (65°): {m['C_D_AB_65']:.4f}\n({m['AB_Drag_Ratio_65_32']:.1f}$\\times$ Downforce $C_D$)",
-        xy=(65.0, m["C_D_AB_65"]),
-        xytext=(38.0, m["C_D_AB_65"] * 0.88),
+        f"Max $C_D$ = {df['C_D'].iloc[idx_cd_max]:.4f}\n@ {df['Abs_Angle_Deg'].iloc[idx_cd_max]:.0f}°",
+        xy=(df["Abs_Angle_Deg"].iloc[idx_cd_max], df["C_D"].iloc[idx_cd_max]),
+        xytext=(41.0, df["C_D"].iloc[idx_cd_max] * 0.90),
         arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.1),
-        fontsize=8.5,
+        fontsize=8.6,
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#FCA5A5", alpha=0.95),
     )
 
@@ -331,7 +303,6 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.set_ylabel("Aerodynamic Efficiency, $L/D$")
     ax.set_title("Aerodynamic Efficiency ($L/D$) vs. Flap Angle")
     ax.set_ylim(0, max(df["L_over_D"]) * 1.18)
-    add_mode_bands(ax, show_labels=False)
     ax.annotate(
         f"Peak $L/D$ = {m['LD_max']:.1f}\n@ {m['AoA_LD_max']:.0f}°",
         xy=(m["AoA_LD_max"], m["LD_max"]),
@@ -351,7 +322,6 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.set_ylabel("Holding Torque per 200 mm Flap (kg·cm)")
     ax.set_title("Servo Holding Torque ($|C_m| \\times 124.9$) vs. Flap Angle")
     ax.set_ylim(0, max(11.0, max(df["Servo_Torque_kgcm"]) * 1.25))
-    add_mode_bands(ax, show_labels=False)
     ax.annotate(
         f"Peak: {m['Peak_Torque_kgcm']:.2f} kg·cm\n@ {m['AoA_Peak_Torque']:.0f}°",
         xy=(m["AoA_Peak_Torque"], m["Peak_Torque_kgcm"]),
@@ -402,7 +372,6 @@ def plot_comparison_charts(datasets: List[Tuple[str, pd.DataFrame, Dict[str, str
         else:
             ax.set_ylim(0, max_val * 1.18)
 
-        add_mode_bands(ax, show_labels=True)
         ax.set_xlim(2, 68)
         ax.set_xticks(range(5, 70, 5))
         ax.set_xlabel("Absolute Flap Angle, $\\alpha_{\\mathrm{flap}}$ (deg)")
