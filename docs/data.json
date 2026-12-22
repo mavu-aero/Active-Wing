@@ -4,7 +4,7 @@
                  "subtitle":  "1:2.5 Scale HIL Adaptive Split-Flap Aero Rig",
                  "repo":  "mavu-aero/Active-Wing",
                  "lead":  "Aadit",
-                 "generatedAt":  "2026-12-16T07:08:18Z",
+                 "generatedAt":  "2026-12-22T14:45:24Z",
                  "startDate":  "2026-12-13",
                  "v1FreezeDate":  "2027-02-12",
                  "sydneyFlightDate":  "2027-02-13",
@@ -820,6 +820,14 @@
                           "status":  "Baseline Locked",
                           "summary":  "Private GitHub repo (mavu-aero/Active-Wing, outside OneDrive) syncing Laptop (project lead, CAD, HIL, docs) and Main PC (local Ansys CFD/FEA, committing CSV/PNG outputs only); Unlisted YouTube for demo videos; author-written Engineering Design Booklet designed in Canva with LaTeX math equations.",
                           "rationale":  "Eliminates OneDrive sync/storage conflicts, supports offline flights cleanly, and yields a recruiter-ready visual PDF dossier."
+                      },
+                      {
+                          "id":  "DEC-008",
+                          "title":  "2-Element Airfoil Selection (CFD-001 Phase 2 Trade Study)",
+                          "date":  "2026-12-22",
+                          "status":  "Baseline Locked (Supersedes `DEC-004` Airfoil TBD)",
+                          "summary":  "Combo 4 — Eppler E423 (135 mm fixed mainplane @ 4°) + Selig S1223 RTL (70 mm rotating split flap, 65:35 split, 1.2 mm blunt TE).",
+                          "rationale":  ""
                       }
                   ],
     "cfdRuns":  [
@@ -840,16 +848,16 @@
                     {
                         "id":  "CFD-001",
                         "dim":  "2D",
-                        "study":  "Airfoil \u0026 Slot Trade Study",
+                        "study":  "Airfoil \u0026 Slot Trade Study (4 Combos)",
                         "velocity":  "50",
-                        "aoa":  "Sweep",
-                        "cl":  "—",
-                        "cd":  "—",
-                        "ld":  "—",
-                        "downforceN":  "—",
-                        "dragN":  "—",
-                        "notes":  "4 profiles processed (EPPLER E423_inv, NASA LS(1)-0413_inv, Selig S1223 RTL_inv, WORTMANN FX 63-137_inv)",
-                        "status":  "Active"
+                        "aoa":  "5°–65° sweep",
+                        "cl":  "2.950 *(peak @ 35°)*",
+                        "cd":  "0.0306–0.3406",
+                        "ld":  "59.6 *(peak @ 15°)*",
+                        "downforceN":  "361.4 *(2D-scaled)*",
+                        "dragN":  "41.7 *(65°)*",
+                        "notes":  "Winner (DEC-008): Combo 4 (E423 + S1223 RTL), peak torque 3.53 kg·cm; plots in 03_solutions/comparison_plots/ \u0026 comparison_1_vs_4/",
+                        "status":  "Verified"
                     },
                     {
                         "id":  "CFD-002",
@@ -988,44 +996,79 @@
                  ],
     "commits":  [
                     {
-                        "hash":  "9aedad2",
-                        "date":  "2026-12-16",
-                        "message":  "Add project dashboard and data sync tools"
+                        "hash":  "2850cef",
+                        "date":  "2026-12-22",
+                        "message":  "final aerofoil shape decision"
                     },
                     {
-                        "hash":  "4a8067b",
-                        "date":  "2026-12-16",
-                        "message":  "Add and process four aerofoil profiles"
+                        "hash":  "713b815",
+                        "date":  "2026-12-22",
+                        "message":  "analyzed combo 4 \u0026total analysis"
                     },
                     {
-                        "hash":  "faa68d5",
-                        "date":  "2026-12-16",
-                        "message":  "updated file structure to start work on aerofoil simulation"
+                        "hash":  "34929e1",
+                        "date":  "2026-12-22",
+                        "message":  "final combo 4 results"
                     },
                     {
-                        "hash":  "1410606",
-                        "date":  "2026-12-15",
-                        "message":  "initial aerofoil candidancy selection"
+                        "hash":  "40cc060",
+                        "date":  "2026-12-22",
+                        "message":  "cleanuuop"
                     },
                     {
-                        "hash":  "f8d028d",
-                        "date":  "2026-12-15",
-                        "message":  "created inbox"
+                        "hash":  "add5d45",
+                        "date":  "2026-12-22",
+                        "message":  "Add Wortmann-Eppler CFD results"
                     },
                     {
-                        "hash":  "7ad5a88",
-                        "date":  "2026-12-14",
-                        "message":  "created a status tracker"
+                        "hash":  "56c0561",
+                        "date":  "2026-12-22",
+                        "message":  "idedk"
                     },
                     {
-                        "hash":  "9a058f8",
-                        "date":  "2026-12-13",
-                        "message":  "Initial planning"
+                        "hash":  "ded84df",
+                        "date":  "2026-12-22",
+                        "message":  "final nalysis for WOORTMANN-EPPLER plane"
                     },
                     {
-                        "hash":  "8079797",
-                        "date":  "2026-12-13",
-                        "message":  "Initial commit"
+                        "hash":  "46929af",
+                        "date":  "2026-12-22",
+                        "message":  "geo andd mesing for combo 3"
+                    },
+                    {
+                        "hash":  "58bd7bd",
+                        "date":  "2026-12-22",
+                        "message":  "Merge branch \u0027main\u0027 of https://github.com/mavu-aero/Active-Wing"
+                    },
+                    {
+                        "hash":  "88fb181",
+                        "date":  "2026-12-22",
+                        "message":  "bettwe graph labeling and cd,cl comparison graph"
+                    },
+                    {
+                        "hash":  "d90114f",
+                        "date":  "2026-12-22",
+                        "message":  "Merge branch \u0027main\u0027 of https://github.com/mavu-aero/Active-Wing"
+                    },
+                    {
+                        "hash":  "4604cba",
+                        "date":  "2026-12-22",
+                        "message":  "final updadte for combo 2"
+                    },
+                    {
+                        "hash":  "aaecbd5",
+                        "date":  "2026-12-22",
+                        "message":  "analysis of combo 2"
+                    },
+                    {
+                        "hash":  "c29372a",
+                        "date":  "2026-12-22",
+                        "message":  "NASA-Woortmann results"
+                    },
+                    {
+                        "hash":  "faf82a5",
+                        "date":  "2026-12-22",
+                        "message":  "Merge branch \u0027main\u0027 of https://github.com/mavu-aero/Active-Wing"
                     }
                 ]
 }
