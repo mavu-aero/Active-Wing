@@ -12,7 +12,7 @@
 | Run ID | Dim (2D/3D) | Mode / Study | $V_\infty$ (m/s) | Flap AoA (L / R) | $C_L$ | $C_D$ | $L/D$ | Peak Downforce (N) | Peak Drag (N) | Notes / Plot Ref |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `CFD-000` | 2D | **Re-Independence Check** | 30 / 50 / 80 | Baseline | — | — | — | — | — | Proves $C_L, C_D$ stability above turbulent threshold |
-| `CFD-001` | 2D | Airfoil & Slot Trade Study | 50 | Sweep | — | — | — | — | — | Compare E423 / S1223 / NACA 4412 (TE ≥ 1.2 mm) |
+| `CFD-001` | 2D | Airfoil & Slot Trade Study (4 Combos) | 50 | `5°–65°` sweep | **`2.950`** *(peak @ 35°)* | `0.0306`–`0.3406` | `59.6` *(peak @ 15°)* | `361.4` *(2D-scaled)* | `41.7` *(65°)* | **Winner (`DEC-008`):** Combo 4 (`E423` + `S1223 RTL`), peak torque `3.53 kg·cm`; plots in `03_solutions/comparison_plots/` & `comparison_1_vs_4/` |
 | `CFD-002` | 3D | DRS | 50 | TBD | — | — | — | — | — | Low-drag target |
 | `CFD-003` | 3D | High-Speed Downforce | 50 | TBD | — | — | — | — | — | Baseline downforce |
 | `CFD-004` | 3D | Asymmetric Cornering | 40 | TBD | — | — | — | — | — | Roll/yaw moment delta |

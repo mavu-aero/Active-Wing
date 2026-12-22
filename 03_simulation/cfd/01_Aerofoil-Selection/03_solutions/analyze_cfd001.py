@@ -608,6 +608,37 @@ def plot_comparison_charts(datasets: List[Tuple[str, pd.DataFrame, Dict[str, str
     fig.tight_layout()
     save_figure(fig, out_dir, "compare_drag_polar")
 
+    # Also create Efficiency (L/D) vs Downforce (C_L) — angle-independent comparison!
+    fig, ax = plt.subplots(figsize=(7.8, 5.2))
+    for _, df, style in datasets:
+        # Plot attached / pre-deep-stall branch clearly (up to peak C_L + 1 point) with full curve
+        ax.plot(
+            df["C_L"],
+            df["L_over_D"],
+            color=style["color"],
+            marker=style["marker"],
+            linewidth=2.2,
+            markersize=6,
+            label=style["label"],
+        )
+        for ang in [5, 10, 20, 30, 35, 40]:
+            row = df[df["Abs_Angle_Deg"] == ang]
+            if not row.empty:
+                ax.annotate(
+                    f"{ang}°",
+                    xy=(float(row["C_L"].iloc[0]), float(row["L_over_D"].iloc[0])),
+                    xytext=(4, 4),
+                    textcoords="offset points",
+                    fontsize=8.0,
+                    color=style["color"],
+                )
+    ax.set_xlabel("Downforce Coefficient, $C_L$")
+    ax.set_ylabel("Aerodynamic Efficiency, $L/D$")
+    ax.set_title("Angle-Independent Efficiency ($L/D$ vs. $C_L$)  |  $V = 50\\,\\mathrm{m/s}$")
+    ax.legend(loc="upper right")
+    fig.tight_layout()
+    save_figure(fig, out_dir, "compare_LD_vs_CL")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="CFD-001 Phase 2 post-processing")
@@ -615,6 +646,18 @@ def main() -> None:
         "--compare",
         action="store_true",
         help="Also generate multi-combo overlay comparison plots and master summary CSV",
+    )
+    parser.add_argument(
+        "--combos",
+        type=str,
+        default="",
+        help="Optional comma-separated combo prefixes for comparison (e.g. '01,04')",
+    )
+    parser.add_argument(
+        "--out",
+        type=str,
+        default="comparison_plots",
+        help="Output subfolder name for comparison plots (default: comparison_plots)",
     )
     args = parser.parse_args()
 
@@ -692,13 +735,22 @@ def main() -> None:
 
     # Generate comparison charts & master metrics table only when requested (--compare)
     if args.compare and datasets:
-        comp_dir = solutions_dir / "comparison_plots"
-        plot_comparison_charts(datasets, comp_dir)
-        summary_df = pd.DataFrame(summary_rows)
-        summary_df.to_csv(solutions_dir / "CFD001_master_summary.csv", index=False, float_format="%.4f")
+        if args.combos:
+            wanted = [w.strip() for w in args.combos.split(",") if w.strip()]
+            comp_datasets = [d for d in datasets if any(d[0].startswith(w) for w in wanted)]
+            comp_rows = [r for r in summary_rows if any(str(r["Folder"]).startswith(w) for w in wanted)]
+        else:
+            comp_datasets = datasets
+            comp_rows = summary_rows
+
+        comp_dir = solutions_dir / args.out
+        plot_comparison_charts(comp_datasets, comp_dir)
+        summary_df = pd.DataFrame(comp_rows)
+        summary_name = f"CFD001_summary_{args.out}.csv" if args.combos else "CFD001_master_summary.csv"
+        summary_df.to_csv(solutions_dir / summary_name, index=False, float_format="%.4f")
         print("\n" + "=" * 84)
         print(f"Comparison plots saved to : {comp_dir}")
-        print(f"Master summary saved to   : {solutions_dir / 'CFD001_master_summary.csv'}")
+        print(f"Summary table saved to    : {solutions_dir / summary_name}")
         print("=" * 84)
 
 

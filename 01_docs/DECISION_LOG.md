@@ -72,3 +72,21 @@
 - **Date:** 2026-12-13 | **Status:** Baseline Locked
 - **Decision:** Private GitHub repo (`mavu-aero/Active-Wing`, outside OneDrive) syncing Laptop (project lead, CAD, HIL, docs) and Main PC (local Ansys CFD/FEA, committing CSV/PNG outputs only); Unlisted YouTube for demo videos; author-written **Engineering Design Booklet** designed in **Canva** with **LaTeX** math equations.
 - **Rationale:** Eliminates OneDrive sync/storage conflicts, supports offline flights cleanly, and yields a recruiter-ready visual PDF dossier.
+
+### DEC-008 — 2-Element Airfoil Selection (`CFD-001` Phase 2 Trade Study)
+- **Date:** 2026-12-22 | **Status:** Baseline Locked (Supersedes `DEC-004` Airfoil TBD)
+- **Decision:** **Combo 4 — `Eppler E423` (`135 mm` fixed mainplane @ `4°`) + `Selig S1223 RTL` (`70 mm` rotating split flap, `65:35` split, `1.2 mm` blunt TE)**.
+- **Measured 2D Ansys Fluent Summary (`50 m/s`, `5°–65°` sweep, `30%c` pivot):**
+
+| Combo | Min $C_D$ (Angle) | Peak $C_L$ (Angle) | $L/D$ @ Peak $C_L$ | Max $C_D$ (`65°`) | Peak 1-Flap Torque |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. `NASA LS(1)-0413` + `LS(1)-0413`** | `0.0165` (`5°`) | `2.461` (`40°`) | `29.6` | `0.2876` | `3.07 kg·cm` |
+| **2. `NASA LS(1)-0413` + `FX 63-137`** | `0.0190` (`5°`) | `2.265` (`35°`*) | `16.2` | `0.3127` | `3.23 kg·cm` |
+| **3. `Wortmann FX 63-137` + `E423`** | `0.0253` (`10°`) | `2.219` (`35°`) | `29.0` | `0.3058` | `3.25 kg·cm` |
+| **4. `Eppler E423` + `S1223 RTL` (Winner)** | `0.0306` (`10°`) | **`2.950`** (`35°`) | **`48.0`** | **`0.3406`** | `3.53 kg·cm` |
+
+- **Rationale:**
+  1. **Equal-Downforce Efficiency:** Combos 2 & 3 were eliminated due to early separation (`30°` on Combo 2) and lower peak $C_L$. Against Combo 1 at matched downforce ($C_L \approx 2.30$), Combo 4 operates at a lower base flap angle (`20°` vs. `32°`), cutting drag by **`-25.3%`** (`0.0398` vs. `0.0533`), raising $L/D$ by **`+36%`** (`58.7` vs. `43.1`), and providing `15°` of stall margin. At $C_L \approx 2.46$ (Combo 1's peak), Combo 4 cuts drag by **`-47.6%`** (`~23°`).
+  2. **Peak Downforce & Airbrake Authority:** Highest peak downforce (**$+19.8\%$** over Combo 1, `~361.4 N` 2D-scaled across `400 mm` span) and highest Airbrake drag (**$+18.4\%$** over Combo 1, `~41.7 N`).
+  3. **Validated Torque & FDM TE Fidelity:** Peak measured hinge torque (`3.53 kg·cm` @ `65°`) sits well inside the `6–10 kg·cm` servo envelope (`DEC-005`), and the `1.2 mm` FDM blunt TE was directly validated in CFD.
+  4. **Hybrid Packaging & Next Step:** Pairing two distinct profiles (`E423` + `S1223 RTL`) maximizes hybrid multi-element engineering value; packaging (`Ø8 mm` spar at `24%c` mainplane peak, `Ø5 mm` pivot in `9.5 mm` `S1223 RTL` core) and final slot-gap / pivot-point tuning will be refined in CAD/CFD before locking operating mode angles.
