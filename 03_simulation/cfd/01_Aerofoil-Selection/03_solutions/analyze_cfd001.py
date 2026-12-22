@@ -273,9 +273,27 @@ def save_figure(fig: plt.Figure, out_dir: Path, stem: str) -> None:
     plt.close(fig)
 
 
+def detect_cd_oscillation_band(df: pd.DataFrame) -> Tuple[float, float] | None:
+    """
+    Detect any non-monotonic C_D sawtooth region (characteristic of steady-RANS
+    vortex-shedding oscillation in thick separated wakes).
+    Returns (angle_start, angle_end) if detected, else None.
+    """
+    angles = df["Abs_Angle_Deg"].to_numpy()
+    cd = df["C_D"].to_numpy()
+    bad_indices: List[int] = []
+    for i in range(len(cd) - 1):
+        if cd[i + 1] < cd[i] * 0.98:
+            bad_indices.extend([i, i + 1])
+    if not bad_indices:
+        return None
+    return float(angles[min(bad_indices)]), float(angles[max(bad_indices)])
+
+
 def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[str, str], out_dir: Path) -> None:
     """Create a 2x2 publication-grade summary dashboard for one 2-element combo."""
     m = compute_metrics(df)
+    osc_band = detect_cd_oscillation_band(df)
     x = df["Abs_Angle_Deg"]
     c = style["color"]
     mk = style["marker"]
@@ -293,13 +311,26 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.plot(x, df["C_L"], color=c, marker=mk, linewidth=2.2, markersize=6, label="$C_L$")
     ax.set_ylabel("Downforce Coefficient, $C_L$")
     ax.set_title("Downforce ($C_L$) vs. Flap Angle")
-    ax.set_ylim(0, max(df["C_L"]) * 1.18)
+    ax.set_ylim(0, max(df["C_L"]) * 1.22)
+    if osc_band:
+        ax.axvspan(osc_band[0], osc_band[1], color="#F59E0B", alpha=0.11, zorder=0)
+        ax.text(
+            0.5 * (osc_band[0] + osc_band[1]),
+            0.97,
+            "Steady-RANS\noscillation",
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="top",
+            fontsize=7.8,
+            fontweight="bold",
+            color="#B45309",
+        )
     ax.annotate(
         f"Peak $C_L$ = {m['C_L_max']:.3f}\n@ {m['AoA_C_L_max']:.0f}°",
         xy=(m["AoA_C_L_max"], m["C_L_max"]),
-        xytext=(m["AoA_C_L_max"] + 6, m["C_L_max"] * 0.95),
+        xytext=(m["AoA_C_L_max"] + 11 if osc_band else m["AoA_C_L_max"] + 6, m["C_L_max"] * 0.94),
         arrowprops=dict(arrowstyle="->", color="#0F172A", lw=1.1),
-        fontsize=8.8,
+        fontsize=8.6,
         fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#94A3B8", alpha=0.95),
     )
@@ -309,25 +340,57 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.plot(x, df["C_D"], color="#DC2626", marker=mk, linewidth=2.2, markersize=6, label="$C_D$")
     ax.set_ylabel("Drag Coefficient, $C_D$")
     ax.set_title("Drag ($C_D$) vs. Flap Angle")
-    ax.set_ylim(0, max(df["C_D"]) * 1.18)
+    ax.set_ylim(0, max(df["C_D"]) * 1.24)
     idx_cd_min = int(np.argmin(df["C_D"].to_numpy()))
     idx_cd_max = int(np.argmax(df["C_D"].to_numpy()))
     ax.annotate(
         f"Min $C_D$ = {df['C_D'].iloc[idx_cd_min]:.4f}\n@ {df['Abs_Angle_Deg'].iloc[idx_cd_min]:.0f}°",
         xy=(df["Abs_Angle_Deg"].iloc[idx_cd_min], df["C_D"].iloc[idx_cd_min]),
-        xytext=(13.0, max(df["C_D"]) * 0.24),
+        xytext=(10.0, max(df["C_D"]) * 0.25),
         arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=1.1),
-        fontsize=8.6,
+        fontsize=8.4,
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#93C5FD", alpha=0.95),
     )
-    ax.annotate(
-        f"Max $C_D$ = {df['C_D'].iloc[idx_cd_max]:.4f}\n@ {df['Abs_Angle_Deg'].iloc[idx_cd_max]:.0f}°",
-        xy=(df["Abs_Angle_Deg"].iloc[idx_cd_max], df["C_D"].iloc[idx_cd_max]),
-        xytext=(41.0, df["C_D"].iloc[idx_cd_max] * 0.90),
-        arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.1),
-        fontsize=8.6,
-        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#FCA5A5", alpha=0.95),
-    )
+    if osc_band:
+        ax.axvspan(osc_band[0], osc_band[1], color="#F59E0B", alpha=0.12, zorder=0)
+        ax.text(
+            0.5 * (osc_band[0] + osc_band[1]),
+            0.97,
+            "Unsteady separation\n(steady-RANS oscillation)",
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="top",
+            fontsize=7.8,
+            fontweight="bold",
+            color="#B45309",
+        )
+        # Label the spike as numerical oscillation and 65 deg as true max drag
+        ax.annotate(
+            f"RANS spike: {df['C_D'].iloc[idx_cd_max]:.3f}\n@ {df['Abs_Angle_Deg'].iloc[idx_cd_max]:.0f}° (unsteady)",
+            xy=(df["Abs_Angle_Deg"].iloc[idx_cd_max], df["C_D"].iloc[idx_cd_max]),
+            xytext=(12.0, df["C_D"].iloc[idx_cd_max] * 0.90),
+            arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.1),
+            fontsize=8.2,
+            bbox=dict(boxstyle="round,pad=0.25", fc="#FFFBEB", ec="#F59E0B", alpha=0.96),
+        )
+        ax.annotate(
+            f"True Max $C_D$ = {df['C_D'].iloc[-1]:.4f}\n@ {df['Abs_Angle_Deg'].iloc[-1]:.0f}°",
+            xy=(df["Abs_Angle_Deg"].iloc[-1], df["C_D"].iloc[-1]),
+            xytext=(46.5, df["C_D"].iloc[-1] * 1.07),
+            arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.1),
+            fontsize=8.2,
+            fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#FCA5A5", alpha=0.95),
+        )
+    else:
+        ax.annotate(
+            f"Max $C_D$ = {df['C_D'].iloc[idx_cd_max]:.4f}\n@ {df['Abs_Angle_Deg'].iloc[idx_cd_max]:.0f}°",
+            xy=(df["Abs_Angle_Deg"].iloc[idx_cd_max], df["C_D"].iloc[idx_cd_max]),
+            xytext=(41.0, df["C_D"].iloc[idx_cd_max] * 0.90),
+            arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.1),
+            fontsize=8.6,
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#FCA5A5", alpha=0.95),
+        )
 
     # --- Panel 3: L/D Efficiency vs Flap Angle ---
     ax = axes[1, 0]
@@ -336,6 +399,8 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.set_ylabel("Aerodynamic Efficiency, $L/D$")
     ax.set_title("Aerodynamic Efficiency ($L/D$) vs. Flap Angle")
     ax.set_ylim(0, max(df["L_over_D"]) * 1.18)
+    if osc_band:
+        ax.axvspan(osc_band[0], osc_band[1], color="#F59E0B", alpha=0.11, zorder=0)
     ax.annotate(
         f"Peak $L/D$ = {m['LD_max']:.1f}\n@ {m['AoA_LD_max']:.0f}°",
         xy=(m["AoA_LD_max"], m["LD_max"]),
@@ -355,6 +420,8 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
     ax.set_ylabel("Holding Torque per 200 mm Flap (kg·cm)")
     ax.set_title("Servo Holding Torque ($|C_m| \\times 124.9$) vs. Flap Angle")
     ax.set_ylim(0, max(11.0, max(df["Servo_Torque_kgcm"]) * 1.25))
+    if osc_band:
+        ax.axvspan(osc_band[0], osc_band[1], color="#F59E0B", alpha=0.11, zorder=0)
     ax.annotate(
         f"Peak: {m['Peak_Torque_kgcm']:.2f} kg·cm\n@ {m['AoA_Peak_Torque']:.0f}°",
         xy=(m["AoA_Peak_Torque"], m["Peak_Torque_kgcm"]),
@@ -372,6 +439,101 @@ def plot_single_combo_dashboard(df: pd.DataFrame, folder_name: str, style: Dict[
 
     fig.tight_layout(rect=[0, 0, 1, 0.95])
     save_figure(fig, out_dir, f"{folder_name}_4panel_dashboard")
+
+
+def plot_single_combo_cl_cd(df: pd.DataFrame, folder_name: str, style: Dict[str, str], out_dir: Path) -> None:
+    """Create a combined dual-y-axis plot with C_L (left) and C_D (right) on the same axes."""
+    m = compute_metrics(df)
+    osc_band = detect_cd_oscillation_band(df)
+    x = df["Abs_Angle_Deg"]
+
+    fig, ax1 = plt.subplots(figsize=(9.0, 5.4))
+    ax2 = ax1.twinx()
+
+    cl_color = style["color"]
+    cd_color = "#DC2626"
+
+    l1 = ax1.plot(x, df["C_L"], color=cl_color, marker="o", linewidth=2.3, markersize=6.2, label="Downforce Coefficient ($C_L$)")
+    l2 = ax2.plot(x, df["C_D"], color=cd_color, marker="s", linestyle="--", linewidth=2.1, markersize=5.8, label="Drag Coefficient ($C_D$)")
+
+    ax1.set_xlabel("Absolute Flap Angle, $\\alpha_{\\mathrm{flap}}$ (deg)")
+    ax1.set_ylabel("Downforce Coefficient, $C_L$", color=cl_color)
+    ax2.set_ylabel("Drag Coefficient, $C_D$", color=cd_color)
+    ax1.tick_params(axis="y", labelcolor=cl_color)
+    ax2.tick_params(axis="y", labelcolor=cd_color)
+    ax2.grid(False)
+
+    ax1.set_xlim(2, 68)
+    ax1.set_xticks(range(5, 70, 5))
+    ax1.set_ylim(0, max(df["C_L"]) * 1.24)
+    ax2.set_ylim(0, max(df["C_D"]) * 1.24)
+
+    ax1.set_title(f"{style['label']}\nDownforce ($C_L$) & Drag ($C_D$) vs. Flap Angle  |  $V = 50\\,\\mathrm{{m/s}}$")
+
+    # Peak C_L annotation
+    ax1.annotate(
+        f"Peak $C_L$ = {m['C_L_max']:.3f} @ {m['AoA_C_L_max']:.0f}°",
+        xy=(m["AoA_C_L_max"], m["C_L_max"]),
+        xytext=(m["AoA_C_L_max"] - 14 if osc_band else m["AoA_C_L_max"] - 17, m["C_L_max"] * (1.01 if osc_band else 1.09)),
+        arrowprops=dict(arrowstyle="->", color=cl_color, lw=1.2),
+        fontsize=8.6,
+        fontweight="bold",
+        color=cl_color,
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=cl_color, alpha=0.95),
+    )
+
+    # Oscillation band + C_D annotations
+    if osc_band:
+        ax1.axvspan(osc_band[0], osc_band[1], color="#F59E0B", alpha=0.12, zorder=0)
+        ax1.text(
+            0.5 * (osc_band[0] + osc_band[1]),
+            0.97,
+            "Unsteady separation zone\n(steady-RANS oscillation)",
+            transform=ax1.get_xaxis_transform(),
+            ha="center",
+            va="top",
+            fontsize=8.2,
+            fontweight="bold",
+            color="#B45309",
+        )
+        idx_cd_max = int(np.argmax(df["C_D"].to_numpy()))
+        ax2.annotate(
+            f"RANS spike: {df['C_D'].iloc[idx_cd_max]:.3f} @ {df['Abs_Angle_Deg'].iloc[idx_cd_max]:.0f}°",
+            xy=(df["Abs_Angle_Deg"].iloc[idx_cd_max], df["C_D"].iloc[idx_cd_max]),
+            xytext=(46.5, df["C_D"].iloc[idx_cd_max] * 0.99),
+            arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.1),
+            fontsize=8.2,
+            bbox=dict(boxstyle="round,pad=0.25", fc="#FFFBEB", ec="#F59E0B", alpha=0.96),
+        )
+        ax2.annotate(
+            f"True Max $C_D$ = {df['C_D'].iloc[-1]:.4f} @ {df['Abs_Angle_Deg'].iloc[-1]:.0f}°",
+            xy=(df["Abs_Angle_Deg"].iloc[-1], df["C_D"].iloc[-1]),
+            xytext=(45.5, df["C_D"].iloc[-1] * 0.44),
+            arrowprops=dict(arrowstyle="->", color=cd_color, lw=1.1),
+            fontsize=8.3,
+            fontweight="bold",
+            color=cd_color,
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#FCA5A5", alpha=0.95),
+        )
+    else:
+        ax2.annotate(
+            f"Max $C_D$ = {df['C_D'].iloc[-1]:.4f} @ {df['Abs_Angle_Deg'].iloc[-1]:.0f}°",
+            xy=(df["Abs_Angle_Deg"].iloc[-1], df["C_D"].iloc[-1]),
+            xytext=(44.0, df["C_D"].iloc[-1] * 0.90),
+            arrowprops=dict(arrowstyle="->", color=cd_color, lw=1.1),
+            fontsize=8.5,
+            fontweight="bold",
+            color=cd_color,
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#FCA5A5", alpha=0.95),
+        )
+
+    # Combined legend
+    lines = l1 + l2
+    labels = [l.get_label() for l in lines]
+    ax1.legend(lines, labels, loc="upper left", fontsize=8.8)
+
+    fig.tight_layout()
+    save_figure(fig, out_dir, f"{folder_name}_CL_CD_combined")
 
 
 def plot_comparison_charts(datasets: List[Tuple[str, pd.DataFrame, Dict[str, str]]], out_dir: Path) -> None:
@@ -488,8 +650,9 @@ def main() -> None:
         cleaned_csv = cdir / f"summary_{cdir.name}.csv"
         df.to_csv(cleaned_csv, index=False, float_format="%.6f")
 
-        # Generate per-combo 4-panel dashboard (PNG + SVG)
+        # Generate per-combo 4-panel dashboard + combined C_L & C_D plot (PNG + SVG)
         plot_single_combo_dashboard(df, cdir.name, style, cdir / "plots")
+        plot_single_combo_cl_cd(df, cdir.name, style, cdir / "plots")
 
         datasets.append((cdir.name, df, style))
         summary_rows.append({"Combo": style["short"], "Folder": cdir.name, **metrics})
