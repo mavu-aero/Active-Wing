@@ -275,15 +275,16 @@ def save_figure(fig: plt.Figure, out_dir: Path, stem: str) -> None:
 
 def detect_cd_oscillation_band(df: pd.DataFrame) -> Tuple[float, float] | None:
     """
-    Detect any non-monotonic C_D sawtooth region (characteristic of steady-RANS
-    vortex-shedding oscillation in thick separated wakes).
+    Detect any non-monotonic C_D sawtooth region at high angles (>= 25 deg, C_D > 0.10),
+    characteristic of steady-RANS vortex-shedding oscillation in thick separated wakes.
+    Ignores physical low-angle drag-bucket dips (e.g. pressure-side reattachment at 5-10 deg).
     Returns (angle_start, angle_end) if detected, else None.
     """
     angles = df["Abs_Angle_Deg"].to_numpy()
     cd = df["C_D"].to_numpy()
     bad_indices: List[int] = []
     for i in range(len(cd) - 1):
-        if cd[i + 1] < cd[i] * 0.98:
+        if angles[i] >= 25.0 and cd[i] > 0.10 and cd[i + 1] < cd[i] * 0.90:
             bad_indices.extend([i, i + 1])
     if not bad_indices:
         return None
