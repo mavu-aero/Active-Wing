@@ -24,6 +24,7 @@ about the 30%c pivot (151.0, 27.5) mm using Fluent A_ref = 0.20 m^2, L_ref = 0.2
 
 from __future__ import annotations
 
+import argparse
 import glob
 import os
 import re
@@ -120,8 +121,9 @@ def configure_matplotlib() -> None:
 
 def get_combo_style(folder_name: str, idx: int) -> Dict[str, str]:
     """Match folder name to predefined style or fall back cleanly."""
+    prefix = folder_name[:3].lower()
     for key, style in COMBO_STYLES.items():
-        if folder_name.lower().startswith(key[:4].lower()) or key.lower() in folder_name.lower():
+        if key[:3].lower() == prefix or key.lower() in folder_name.lower():
             return style
     return {
         "label": folder_name.replace("_", " "),
@@ -129,6 +131,31 @@ def get_combo_style(folder_name: str, idx: int) -> Dict[str, str]:
         "color": FALLBACK_COLORS[idx % len(FALLBACK_COLORS)],
         "marker": FALLBACK_MARKERS[idx % len(FALLBACK_MARKERS)],
     }
+
+
+def parse_param_mapping(header_comment: str) -> Dict[str, str]:
+    """
+    Auto-detect which Workbench parameter column (P1, P7, etc.) corresponds to
+    flap_angle, C_L, C_D, and C_m from the `#` comment header line.
+    Example header:
+      # ,P1 - (B2_P1) flap_angle [degree],P5 - cdd_total-op,P6 - cl_total-op,P7 - cm_flap-op
+    """
+    mapping: Dict[str, str] = {}
+    tokens = [t.strip() for t in header_comment.lstrip("#").split(",") if t.strip()]
+    for tok in tokens:
+        m = re.match(r"^(P\d+)\s*-\s*(.+)$", tok, flags=re.IGNORECASE)
+        if not m:
+            continue
+        pid, desc = m.group(1).strip(), m.group(2).strip().lower()
+        if "flap_angle" in desc or "angle" in desc:
+            mapping["angle"] = pid
+        elif re.search(r"\bcl[_\-\s]|cl_total", desc):
+            mapping["cl"] = pid
+        elif re.search(r"\bcdd?[_\-\s]|cd_total|cdd_total", desc):
+            mapping["cd"] = pid
+        elif re.search(r"\bcm[_\-\s]|cm_total|cm_flap", desc):
+            mapping["cm"] = pid
+    return mapping
 
 
 def load_workbench_csv(csv_path: Path) -> Tuple[pd.DataFrame, str]:
@@ -139,25 +166,31 @@ def load_workbench_csv(csv_path: Path) -> Tuple[pd.DataFrame, str]:
     header_comment = ""
     with open(csv_path, "r", encoding="utf-8-sig") as f:
         for line in f:
-            if line.startswith("#") and "P7" in line:
+            if line.startswith("#") and re.search(r"P\d+\s*-", line):
                 header_comment = line.strip()
                 break
 
     df = pd.read_csv(csv_path, comment="#")
     df.columns = [c.strip() for c in df.columns]
 
-    required = {"P7", "P8", "P9", "P10"}
-    missing = required - set(df.columns)
+    pmap = parse_param_mapping(header_comment)
+    # Fallback to legacy P7/P8/P9/P10 if header comment wasn't present
+    col_angle = pmap.get("angle", "P7")
+    col_cl = pmap.get("cl", "P8")
+    col_cd = pmap.get("cd", "P9")
+    col_cm = pmap.get("cm", "P10")
+
+    missing = {col_angle, col_cl, col_cd, col_cm} - set(df.columns)
     if missing:
-        raise ValueError(f"{csv_path.name} missing columns: {missing}. Found: {list(df.columns)}")
+        raise ValueError(f"{csv_path.name} missing columns: {missing}. Found: {list(df.columns)} (parsed map: {pmap})")
 
     out = pd.DataFrame()
     out["DP"] = df["Name"].astype(str).str.strip() if "Name" in df.columns else [f"DP {i}" for i in range(len(df))]
-    out["P7_Rel_Deg"] = pd.to_numeric(df["P7"], errors="coerce")
-    out["Abs_Angle_Deg"] = BASE_ANGLE_DEG + out["P7_Rel_Deg"]
-    out["C_L"] = pd.to_numeric(df["P8"], errors="coerce")
-    out["C_D"] = pd.to_numeric(df["P9"], errors="coerce")
-    out["C_m"] = pd.to_numeric(df["P10"], errors="coerce")
+    out["P_Rel_Deg"] = pd.to_numeric(df[col_angle], errors="coerce")
+    out["Abs_Angle_Deg"] = BASE_ANGLE_DEG + out["P_Rel_Deg"]
+    out["C_L"] = pd.to_numeric(df[col_cl], errors="coerce")
+    out["C_D"] = pd.to_numeric(df[col_cd], errors="coerce")
+    out["C_m"] = pd.to_numeric(df[col_cm], errors="coerce")
 
     out = out.dropna(subset=["Abs_Angle_Deg", "C_L", "C_D"]).sort_values("Abs_Angle_Deg").reset_index(drop=True)
 
@@ -414,6 +447,14 @@ def plot_comparison_charts(datasets: List[Tuple[str, pd.DataFrame, Dict[str, str
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="CFD-001 Phase 2 post-processing")
+    parser.add_argument(
+        "--compare",
+        action="store_true",
+        help="Also generate multi-combo overlay comparison plots and master summary CSV",
+    )
+    args = parser.parse_args()
+
     configure_matplotlib()
     solutions_dir = Path(__file__).resolve().parent
 
@@ -485,8 +526,8 @@ def main() -> None:
         )
         print(f"    Saved           : {cleaned_csv.relative_to(solutions_dir)} & {cdir.name}/plots/")
 
-    # Generate comparison charts & master metrics table
-    if datasets:
+    # Generate comparison charts & master metrics table only when requested (--compare)
+    if args.compare and datasets:
         comp_dir = solutions_dir / "comparison_plots"
         plot_comparison_charts(datasets, comp_dir)
         summary_df = pd.DataFrame(summary_rows)
